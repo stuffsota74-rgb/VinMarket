@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A marketplace listing published by an authenticated VinSchool student in Cloud Firestore.",
+      "type": "object",
+      "properties": {
+        "sellerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the authenticated student seller.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sellerName": {
+          "type": "string",
+          "description": "Display name of the student seller.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "sellerCampus": {
+          "type": "string",
+          "description": "VinSchool campus of the seller.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "sellerGrade": {
+          "type": "string",
+          "description": "Grade level of the seller.",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "sellerVerified": {
+          "type": "boolean",
+          "description": "Whether the seller's VinSchool account is verified."
+        },
+        "sellerRating": {
+          "type": "number",
+          "description": "Average handoff rating of the seller (0 to 5)."
+        },
+        "sellerRatingCount": {
+          "type": "number",
+          "description": "Total number of handoff ratings received by the seller."
+        },
+        "title": {
+          "type": "string",
+          "description": "Product title.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed product description.",
+          "minLength": 10,
+          "maxLength": 2000
+        },
+        "categoryId": {
+          "type": "number",
+          "description": "Numeric category identifier."
+        },
+        "categoryName": {
+          "type": "string",
+          "description": "Human-readable category name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "categorySlug": {
+          "type": "string",
+          "description": "Category slug for filtering.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "condition": {
+          "type": "string",
+          "enum": ["Brand New", "Like New", "Good", "Fair"],
+          "description": "Physical condition of the item."
+        },
+        "price": {
+          "type": "number",
+          "description": "Cash price in VND (5,000 to 50,000,000)."
+        },
+        "discountPercent": {
+          "type": "number",
+          "description": "Optional percentage discount (0 to 90)."
+        },
+        "originalCost": {
+          "type": "number",
+          "description": "Optional original purchase cost in VND (nullable in Firestore)."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Available quantity (0 to 500)."
+        },
+        "deliveryMethod": {
+          "type": "string",
+          "enum": ["Campus Pickup", "Classroom Drop-off", "Both"],
+          "description": "Face-to-face handoff preference."
+        },
+        "campus": {
+          "type": "string",
+          "description": "VinSchool campus where meetup occurs.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Primary product image stored as a compressed JPEG base64 data URL (under 700 KB) or HTTPS URL.",
+          "minLength": 10,
+          "maxLength": 720000
+        },
+        "images": {
+          "type": "array",
+          "description": "Optional legacy list of 0 to 5 HTTPS image URLs (empty array when imageUrl is used)."
+        },
+        "allowTrade": {
+          "type": "boolean",
+          "description": "Whether the seller accepts item trade proposals."
+        },
+        "tradePreferences": {
+          "type": "string",
+          "description": "Optional description of items desired in trade.",
+          "maxLength": 240
+        },
+        "status": {
+          "type": "string",
+          "enum": ["available", "paused", "sold"],
+          "description": "Listing lifecycle status."
+        },
+        "isFeatured": {
+          "type": "boolean",
+          "description": "System-controlled featured flag (false on student create)."
+        },
+        "views": {
+          "type": "number",
+          "description": "View counter (0 on student create)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every write."
+        }
+      },
+      "required": [
+        "sellerId",
+        "sellerName",
+        "sellerCampus",
+        "sellerGrade",
+        "sellerVerified",
+        "sellerRating",
+        "sellerRatingCount",
+        "title",
+        "description",
+        "categoryId",
+        "categoryName",
+        "categorySlug",
+        "condition",
+        "price",
+        "discountPercent",
+        "originalCost",
+        "quantity",
+        "deliveryMethod",
+        "campus",
+        "imageUrl",
+        "images",
+        "allowTrade",
+        "tradePreferences",
+        "status",
+        "isFeatured",
+        "views",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/Product"
+      },
+      "description": "Shared student marketplace product listings stored in Cloud Firestore."
+    }
+  }
+}

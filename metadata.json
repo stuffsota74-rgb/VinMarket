@@ -1,0 +1,6 @@
+{
+  "name": "VinSchool Student Marketplace",
+  "description": "Exclusive verified digital marketplace for VinSchool students to buy, sell, track finances, and trade safely on campus.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

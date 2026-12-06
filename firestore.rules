@@ -1,0 +1,261 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isProductOwner() {
+      return isSignedIn() && existing().sellerId == request.auth.uid;
+    }
+
+    function isValidHttpsImageUrl(url) {
+      return url is string && url.size() >= 10 && url.size() <= 1000 && url.matches('^https://.*');
+    }
+
+    function isValidImageUrlField(url) {
+      return url is string
+        && (
+          (url.size() >= 10 && url.size() <= 1000 && url.matches('^https://.*'))
+          || (url.size() >= 25 && url.size() <= 720000 && url.matches('^data:image/(jpeg|jpg|png|webp|gif);base64,.*'))
+        );
+    }
+
+    function isValidImageList(imgs) {
+      return imgs is list
+        && imgs.size() <= 5
+        && (imgs.size() < 1 || isValidHttpsImageUrl(imgs[0]))
+        && (imgs.size() < 2 || isValidHttpsImageUrl(imgs[1]))
+        && (imgs.size() < 3 || isValidHttpsImageUrl(imgs[2]))
+        && (imgs.size() < 4 || isValidHttpsImageUrl(imgs[3]))
+        && (imgs.size() < 5 || isValidHttpsImageUrl(imgs[4]));
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+        'sellerId',
+        'sellerName',
+        'sellerCampus',
+        'sellerGrade',
+        'sellerVerified',
+        'sellerRating',
+        'sellerRatingCount',
+        'title',
+        'description',
+        'categoryId',
+        'categoryName',
+        'categorySlug',
+        'condition',
+        'price',
+        'discountPercent',
+        'originalCost',
+        'quantity',
+        'deliveryMethod',
+        'campus',
+        'images',
+        'allowTrade',
+        'tradePreferences',
+        'status',
+        'isFeatured',
+        'views',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'sellerId',
+        'sellerName',
+        'sellerCampus',
+        'sellerGrade',
+        'sellerVerified',
+        'sellerRating',
+        'sellerRatingCount',
+        'title',
+        'description',
+        'categoryId',
+        'categoryName',
+        'categorySlug',
+        'condition',
+        'price',
+        'discountPercent',
+        'originalCost',
+        'quantity',
+        'deliveryMethod',
+        'campus',
+        'imageUrl',
+        'images',
+        'allowTrade',
+        'tradePreferences',
+        'status',
+        'isFeatured',
+        'views',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.sellerId is string
+      && data.sellerId.size() >= 1
+      && data.sellerId.size() <= 128
+      && data.sellerId.matches('^[a-zA-Z0-9_\\-]+$')
+      && data.sellerId == request.auth.uid
+      && data.sellerName is string
+      && data.sellerName.size() >= 1
+      && data.sellerName.size() <= 80
+      && data.sellerCampus is string
+      && data.sellerCampus.size() >= 2
+      && data.sellerCampus.size() <= 60
+      && data.sellerGrade is string
+      && data.sellerGrade.size() >= 2
+      && data.sellerGrade.size() <= 40
+      && data.sellerVerified is bool
+      && data.sellerRating is number
+      && data.sellerRating >= 0
+      && data.sellerRating <= 5
+      && data.sellerRatingCount is int
+      && data.sellerRatingCount >= 0
+      && data.sellerRatingCount <= 100000
+      && data.title is string
+      && data.title.size() >= 3
+      && data.title.size() <= 120
+      && data.description is string
+      && data.description.size() >= 10
+      && data.description.size() <= 2000
+      && data.categoryId is int
+      && data.categoryId >= 1
+      && data.categoryId <= 1000
+      && data.categoryName is string
+      && data.categoryName.size() >= 1
+      && data.categoryName.size() <= 80
+      && data.categorySlug is string
+      && data.categorySlug.size() >= 1
+      && data.categorySlug.size() <= 60
+      && data.condition in ['Brand New', 'Like New', 'Good', 'Fair']
+      && data.price is number
+      && data.price >= 5000
+      && data.price <= 50000000
+      && data.discountPercent is int
+      && data.discountPercent >= 0
+      && data.discountPercent <= 90
+      && (data.originalCost == null || (data.originalCost is number && data.originalCost >= 0 && data.originalCost <= 100000000))
+      && data.quantity is int
+      && data.quantity >= 0
+      && data.quantity <= 500
+      && data.deliveryMethod in ['Campus Pickup', 'Classroom Drop-off', 'Both']
+      && data.campus is string
+      && data.campus.size() >= 2
+      && data.campus.size() <= 60
+      && isValidImageList(data.images)
+      && (!('imageUrl' in data) || isValidImageUrlField(data.imageUrl))
+      && (
+        ('imageUrl' in data && isValidImageUrlField(data.imageUrl))
+        || data.images.size() >= 1
+      )
+      && data.allowTrade is bool
+      && data.tradePreferences is string
+      && data.tradePreferences.size() <= 240
+      && data.status in ['available', 'paused', 'sold']
+      && data.isFeatured is bool
+      && data.views is int
+      && data.views >= 0
+      && data.views <= 10000000
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isImmutableFieldsUnchanged() {
+      return incoming().sellerId == existing().sellerId
+        && incoming().sellerVerified == existing().sellerVerified
+        && incoming().sellerRating == existing().sellerRating
+        && incoming().sellerRatingCount == existing().sellerRatingCount
+        && incoming().createdAt == existing().createdAt
+        && incoming().isFeatured == existing().isFeatured
+        && incoming().views == existing().views;
+    }
+
+    function isEditListingAction() {
+      return isProductOwner()
+        && existing().status != 'sold'
+        && isImmutableFieldsUnchanged()
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'description',
+          'categoryId',
+          'categoryName',
+          'categorySlug',
+          'condition',
+          'price',
+          'discountPercent',
+          'originalCost',
+          'quantity',
+          'deliveryMethod',
+          'campus',
+          'imageUrl',
+          'images',
+          'allowTrade',
+          'tradePreferences',
+          'status',
+          'updatedAt'
+        ]);
+    }
+
+    function isStatusOrQuantityAction() {
+      return isProductOwner()
+        && existing().status != 'sold'
+        && isImmutableFieldsUnchanged()
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'quantity', 'updatedAt']);
+    }
+
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (
+        existing().status == 'available'
+        || (isSignedIn() && existing().sellerId == request.auth.uid)
+      );
+
+      allow list: if existing().status == 'available'
+        || (isSignedIn() && existing().sellerId == request.auth.uid);
+
+      allow create: if isEmailVerified()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && ('imageUrl' in incoming())
+        && isValidImageUrlField(incoming().imageUrl)
+        && incoming().status == 'available'
+        && incoming().quantity >= 1
+        && incoming().views == 0
+        && incoming().isFeatured == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isEmailVerified()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && (isEditListingAction() || isStatusOrQuantityAction());
+
+      allow delete: if isEmailVerified()
+        && isValidId(productId)
+        && isProductOwner();
+    }
+  }
+}
